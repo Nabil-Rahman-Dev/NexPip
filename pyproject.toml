@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nexpip"
+dynamic = ["version"]
+description = "Modern, secure Python package management ecosystem"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "Nabil Rahman" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+nexpip = "nexpip.cli.main:main"
+
+[tool.hatch.version]
+path = "src/nexpip/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexpip"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

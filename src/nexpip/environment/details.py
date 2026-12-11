@@ -27,9 +27,9 @@ class PackageDetails:
     required_by: tuple[str, ...]
 
 
-def runtime_requirements(dist: Distribution) -> list[str]:
-    """Return names of runtime dependencies that apply to this environment."""
-    names: dict[str, str] = {}
+def applicable_requirements(dist: Distribution) -> list[Requirement]:
+    """Return requirements whose markers apply to this environment."""
+    result: list[Requirement] = []
     for raw in dist.requires or []:
         try:
             req = Requirement(raw)
@@ -37,6 +37,14 @@ def runtime_requirements(dist: Distribution) -> list[str]:
             continue
         if req.marker is not None and not req.marker.evaluate({"extra": ""}):
             continue
+        result.append(req)
+    return result
+
+
+def runtime_requirements(dist: Distribution) -> list[str]:
+    """Return names of runtime dependencies that apply to this environment."""
+    names: dict[str, str] = {}
+    for req in applicable_requirements(dist):
         names.setdefault(normalize_name(req.name), req.name)
     return [names[key] for key in sorted(names)]
 

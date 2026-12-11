@@ -51,3 +51,18 @@ def cmd_show(args: argparse.Namespace) -> int:
     for label, value in rows:
         print(f"{label}: {value or '-'}")
     return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    """Verify installed packages have compatible dependencies."""
+    from nexpip.environment.check import find_problems
+
+    problems = find_problems()
+    if not problems:
+        print("No broken requirements found.")
+        return 0
+    for problem in problems:
+        print(problem.describe())
+    print()
+    print(f"{len(problems)} problem(s) found.")
+    return 1

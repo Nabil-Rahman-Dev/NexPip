@@ -30,7 +30,7 @@ def list_installed() -> list[InstalledPackage]:
     """Return installed distributions, de-duplicated and sorted by name."""
     found: dict[str, InstalledPackage] = {}
     for dist in metadata.distributions():
-        name = dist.metadata["Name"]
+        name = dist.metadata.get("Name")
         if not name:
             continue
         pkg = InstalledPackage(name, dist.version)

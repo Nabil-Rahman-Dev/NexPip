@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 authors = [{ name = "Nabil Rahman" }]
-dependencies = []
+dependencies = ["packaging>=24.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

@@ -9,11 +9,31 @@ description = "Modern, secure Python package management ecosystem"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Nabil Rahman" }]
+keywords = ["package manager", "pip", "dependency resolver", "packaging", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: System :: Software Distribution",
+]
 dependencies = ["packaging>=24.0", "resolvelib>=1.0.1,<1.1", "installer>=0.7.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/Nabil-Rahman-Dev/NexPip"
+Repository = "https://github.com/Nabil-Rahman-Dev/NexPip"
+Issues = "https://github.com/Nabil-Rahman-Dev/NexPip/issues"
+Changelog = "https://github.com/Nabil-Rahman-Dev/NexPip/blob/main/CHANGELOG.md"
 
 [project.scripts]
 nexpip = "nexpip.cli.main:main"

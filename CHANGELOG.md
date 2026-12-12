@@ -4,7 +4,7 @@ All notable changes to NexPip are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-13
 
 ### Added
 - `install` with dependency resolution, SHA-256 verified downloads and wheel
@@ -16,6 +16,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Simple Repository API client (PEP 503 / PEP 691), PEP 658 metadata,
   `versions`, `requires`, `resolve` and `download` helper commands.
 - Installed versions are preferred during resolution unless upgrading.
+
+### Release
+- PyPI metadata, tag-triggered publishing through GitHub Actions Trusted
+  Publishing (TestPyPI rehearsal via manual run).
 
 ### Safety
 - Changes are refused outside a virtual environment unless `--system` is given.

@@ -7,12 +7,15 @@ import sys
 from collections.abc import Sequence
 
 from nexpip import __version__
+from nexpip.cli.cache_command import cmd_cache
 from nexpip.cli.commands import cmd_config, cmd_doctor
+from nexpip.cli.download_command import cmd_download
 from nexpip.cli.index_commands import cmd_versions
+from nexpip.cli.install_command import cmd_install, cmd_update, cmd_upgrade
+from nexpip.cli.pkg_commands import cmd_check, cmd_freeze, cmd_list, cmd_show
 from nexpip.cli.requires_command import cmd_requires
 from nexpip.cli.resolve_command import cmd_resolve
-from nexpip.cli.download_command import cmd_download
-from nexpip.cli.pkg_commands import cmd_check, cmd_freeze, cmd_list, cmd_show
+from nexpip.cli.uninstall_command import cmd_uninstall
 from nexpip.utils.banner import print_banner
 
 COMMANDS = {
@@ -21,14 +24,38 @@ COMMANDS = {
     "list": cmd_list,
     "ls": cmd_list,
     "freeze": cmd_freeze,
+    "check": cmd_check,
+    "show": cmd_show,
+    "info": cmd_show,
     "versions": cmd_versions,
     "requires": cmd_requires,
     "resolve": cmd_resolve,
     "download": cmd_download,
-    "check": cmd_check,
-    "show": cmd_show,
-    "info": cmd_show,
+    "install": cmd_install,
+    "i": cmd_install,
+    "uninstall": cmd_uninstall,
+    "remove": cmd_uninstall,
+    "rm": cmd_uninstall,
+    "update": cmd_update,
+    "upgrade": cmd_upgrade,
+    "cache": cmd_cache,
 }
+
+
+def _add_pre(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--pre", action="store_true", help="allow pre-release versions")
+
+
+def _add_change_flags(parser: argparse.ArgumentParser) -> None:
+    _add_pre(parser)
+    parser.add_argument(
+        "--dry-run", action="store_true", help="show what would change, change nothing"
+    )
+    parser.add_argument(
+        "--system",
+        action="store_true",
+        help="allow changing packages outside a virtual environment",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -37,45 +64,65 @@ def build_parser() -> argparse.ArgumentParser:
         prog="nexpip",
         description="NexPip - Python Package Management Ecosystem",
     )
-    parser.add_argument(
-        "--version", action="version", version=f"nexpip {__version__}"
-    )
+    parser.add_argument("--version", action="version", version=f"nexpip {__version__}")
     sub = parser.add_subparsers(dest="command", metavar="COMMAND")
+
     sub.add_parser("config", help="show the effective configuration")
     sub.add_parser("doctor", help="check that your environment is healthy")
     sub.add_parser("list", aliases=["ls"], help="list installed packages")
     sub.add_parser("freeze", help="output installed packages as name==version")
-    versions = sub.add_parser("versions", help="list versions available on the index")
-    versions.add_argument("package", help="package name")
-    requires = sub.add_parser(
-        "requires", help="show dependencies of the best compatible release"
-    )
-    requires.add_argument("package", help="package name")
-    requires.add_argument("--version", help="exact version to inspect")
-    requires.add_argument(
-        "--pre", action="store_true", help="allow pre-release versions"
-    )
-    resolve_p = sub.add_parser(
-        "resolve", help="resolve requirements into exact versions"
-    )
-    resolve_p.add_argument(
-        "requirements", nargs="+", help="requirement specifiers"
-    )
-    resolve_p.add_argument(
-        "--pre", action="store_true", help="allow pre-release versions"
-    )
     sub.add_parser("check", help="verify installed packages have compatible dependencies")
     show = sub.add_parser("show", aliases=["info"], help="show details of an installed package")
     show.add_argument("package", help="package name")
-    download = sub.add_parser(
-        "download", help="download verified wheels into the cache"
+
+    versions = sub.add_parser("versions", help="list versions available on the index")
+    versions.add_argument("package", help="package name")
+    requires = sub.add_parser("requires", help="show dependencies of the best compatible release")
+    requires.add_argument("package", help="package name")
+    requires.add_argument("--version", help="exact version to inspect")
+    _add_pre(requires)
+    resolve_p = sub.add_parser("resolve", help="resolve requirements into exact versions")
+    resolve_p.add_argument("requirements", nargs="+", help="requirement specifiers")
+    _add_pre(resolve_p)
+    download = sub.add_parser("download", help="download verified wheels into the cache")
+    download.add_argument("requirements", nargs="+", help="requirement specifiers")
+    _add_pre(download)
+
+    install = sub.add_parser("install", aliases=["i"], help="install packages")
+    install.add_argument("requirements", nargs="*", help="requirement specifiers")
+    install.add_argument(
+        "-r", "--requirement", dest="requirement_files", action="append",
+        default=[], metavar="FILE", help="install from a requirements file",
     )
-    download.add_argument(
-        "requirements", nargs="+", help="requirement specifiers"
+    install.add_argument(
+        "-U", "--upgrade", action="store_true",
+        help="allow replacing installed packages with other versions",
     )
-    download.add_argument(
-        "--pre", action="store_true", help="allow pre-release versions"
+    _add_change_flags(install)
+
+    uninstall = sub.add_parser(
+        "uninstall", aliases=["remove", "rm"], help="uninstall packages"
     )
+    uninstall.add_argument("packages", nargs="+", help="package names")
+    uninstall.add_argument("-y", "--yes", action="store_true", help="do not ask for confirmation")
+    uninstall.add_argument(
+        "--system", action="store_true",
+        help="allow changing packages outside a virtual environment",
+    )
+
+    update = sub.add_parser("update", help="update installed packages to the newest release")
+    update.add_argument("packages", nargs="+", help="installed package names")
+    _add_change_flags(update)
+    upgrade = sub.add_parser("upgrade", help="upgrade all installed packages")
+    _add_change_flags(upgrade)
+
+    cache = sub.add_parser("cache", help="inspect or clean the cache")
+    actions = cache.add_subparsers(dest="cache_command", metavar="ACTION", required=True)
+    actions.add_parser("info", help="show cache location and size")
+    for action, text in (("clear", "delete downloaded packages"),
+                         ("purge", "delete everything NexPip caches")):
+        item = actions.add_parser(action, help=text)
+        item.add_argument("-y", "--yes", action="store_true", help="do not ask for confirmation")
     return parser
 
 

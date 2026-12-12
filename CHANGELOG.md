@@ -4,6 +4,24 @@ All notable changes to NexPip are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `install` with dependency resolution, SHA-256 verified downloads and wheel
+  installation (PyPA `installer`), `--dry-run`, `--pre`, `-r requirements.txt`
+  and `--upgrade`.
+- `uninstall` (RECORD based, never touches files outside the environment).
+- `update PACKAGE` and `upgrade` (all installed packages, never downgrades).
+- `cache info`, `cache clear`, `cache purge`.
+- Simple Repository API client (PEP 503 / PEP 691), PEP 658 metadata,
+  `versions`, `requires`, `resolve` and `download` helper commands.
+- Installed versions are preferred during resolution unless upgrading.
+
+### Safety
+- Changes are refused outside a virtual environment unless `--system` is given.
+- NexPip never uninstalls or replaces itself; replacements that would break
+  other installed packages are refused.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added
@@ -14,7 +32,3 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - TOML configuration with defaults and user overrides.
 - Installed-package inventory and dependency consistency check.
 - GitHub Actions CI on Linux, Windows and macOS (Python 3.11-3.13).
-
-### Not yet implemented
-- Package installation, dependency resolution, registry and security
-  features are planned for later releases.

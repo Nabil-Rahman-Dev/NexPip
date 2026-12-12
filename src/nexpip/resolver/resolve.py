@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from packaging.requirements import Requirement
+from packaging.version import Version
 from resolvelib import BaseReporter, ResolutionImpossible, ResolutionTooDeep, Resolver
 
 from nexpip.resolver.model import Candidate, CandidateSource
@@ -28,9 +29,10 @@ def resolve(
     source: CandidateSource,
     allow_prereleases: bool = False,
     max_rounds: int = 200,
+    preferred: Mapping[str, Version] | None = None,
 ) -> dict[str, Candidate]:
     """Resolve requirements into one release per project (keyed by name)."""
-    provider = NexProvider(source, allow_prereleases)
+    provider = NexProvider(source, allow_prereleases, preferred)
     resolver = Resolver(provider, BaseReporter())
     try:
         result = resolver.resolve(list(requirements), max_rounds=max_rounds)

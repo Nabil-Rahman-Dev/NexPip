@@ -47,6 +47,8 @@ class DistributionFile:
     sha256: str | None
     requires_python: str | None
     yanked: bool
+    has_metadata: bool = False
+    metadata_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -85,14 +87,39 @@ def _classify(filename: str) -> tuple[str, Version | None]:
         return OTHER, None
 
 
+def _metadata_info(value: object) -> tuple[bool, str | None]:
+    """Interpret a core-metadata marker from an index page."""
+    if value is None or value is False:
+        return False, None
+    if isinstance(value, dict):
+        sha = value.get("sha256")
+        return True, sha if isinstance(sha, str) else None
+    if isinstance(value, str):
+        if value.lower() == "false":
+            return False, None
+        if value.startswith("sha256="):
+            return True, value[len("sha256="):]
+    return True, None
+
+
+def _html_metadata(attrs: dict[str, str | None]) -> object:
+    """Return the core-metadata marker of an HTML link, if any."""
+    for key in ("data-core-metadata", "data-dist-info-metadata"):
+        if key in attrs:
+            return attrs[key] or "true"
+    return None
+
+
 def _make_file(
     filename: str,
     url: str,
     sha256: str | None,
     requires_python: str | None,
     yanked: bool,
+    metadata: object = None,
 ) -> DistributionFile:
     kind, version = _classify(filename)
+    has_meta, meta_sha = _metadata_info(metadata)
     return DistributionFile(
         filename=filename,
         url=url,
@@ -101,6 +128,8 @@ def _make_file(
         sha256=sha256,
         requires_python=requires_python or None,
         yanked=yanked,
+        has_metadata=has_meta,
+        metadata_sha256=meta_sha,
     )
 
 
@@ -127,6 +156,7 @@ def parse_json(data: dict[str, Any], base_url: str) -> ProjectIndex:
                 sha256 if isinstance(sha256, str) else None,
                 item.get("requires-python"),
                 yanked,
+                item.get("core-metadata", item.get("dist-info-metadata")),
             )
         )
     return ProjectIndex(name, tuple(files))
@@ -176,6 +206,7 @@ def parse_html(text: str, base_url: str, name: str) -> ProjectIndex:
                 sha256,
                 attrs.get("data-requires-python"),
                 "data-yanked" in attrs,
+                _html_metadata(attrs),
             )
         )
     return ProjectIndex(name, tuple(files))

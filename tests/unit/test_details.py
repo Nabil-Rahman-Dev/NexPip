@@ -23,7 +23,8 @@ def test_show_command(capsys):
     assert main(["show", "nexpip"]) == 0
     out = capsys.readouterr().out
     assert "Name: nexpip" in out
-    assert "Requires: packaging" in out
+    line = next(l for l in out.splitlines() if l.startswith("Requires:"))
+    assert "packaging" in line
 
 
 def test_info_alias(capsys):

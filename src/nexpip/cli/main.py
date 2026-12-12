@@ -11,6 +11,7 @@ from nexpip.cli.commands import cmd_config, cmd_doctor
 from nexpip.cli.index_commands import cmd_versions
 from nexpip.cli.requires_command import cmd_requires
 from nexpip.cli.resolve_command import cmd_resolve
+from nexpip.cli.download_command import cmd_download
 from nexpip.cli.pkg_commands import cmd_check, cmd_freeze, cmd_list, cmd_show
 from nexpip.utils.banner import print_banner
 
@@ -23,6 +24,7 @@ COMMANDS = {
     "versions": cmd_versions,
     "requires": cmd_requires,
     "resolve": cmd_resolve,
+    "download": cmd_download,
     "check": cmd_check,
     "show": cmd_show,
     "info": cmd_show,
@@ -65,6 +67,15 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("check", help="verify installed packages have compatible dependencies")
     show = sub.add_parser("show", aliases=["info"], help="show details of an installed package")
     show.add_argument("package", help="package name")
+    download = sub.add_parser(
+        "download", help="download verified wheels into the cache"
+    )
+    download.add_argument(
+        "requirements", nargs="+", help="requirement specifiers"
+    )
+    download.add_argument(
+        "--pre", action="store_true", help="allow pre-release versions"
+    )
     return parser
 
 

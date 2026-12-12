@@ -10,7 +10,7 @@ from packaging.tags import Tag, sys_tags
 from packaging.utils import parse_wheel_filename
 from packaging.version import Version
 
-from nexpip.registry.simple import WHEEL, DistributionFile
+from nexpip.registry.simple import WHEEL, DistributionFile, ProjectIndex
 
 
 def supported_ranks() -> dict[Tag, int]:
@@ -66,3 +66,21 @@ def best_wheel(
         if best_rank is None or rank < best_rank:
             best, best_rank = item, rank
     return best
+
+
+def pick_version(
+    index: ProjectIndex,
+    ranks: dict[Tag, int] | None = None,
+    python_version: str | None = None,
+    allow_prereleases: bool = False,
+) -> tuple[Version, DistributionFile] | None:
+    """Return the newest version that has a compatible wheel, with that wheel."""
+    ranks = supported_ranks() if ranks is None else ranks
+    versions = sorted(index.versions(), reverse=True)
+    if not allow_prereleases:
+        versions = [v for v in versions if not v.is_prerelease] or versions
+    for version in versions:
+        wheel = best_wheel(index.files, version, ranks, python_version)
+        if wheel is not None:
+            return version, wheel
+    return None

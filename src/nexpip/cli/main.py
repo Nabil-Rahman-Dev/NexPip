@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from nexpip import __version__
 from nexpip.cli.commands import cmd_config, cmd_doctor
 from nexpip.cli.index_commands import cmd_versions
+from nexpip.cli.requires_command import cmd_requires
 from nexpip.cli.pkg_commands import cmd_check, cmd_freeze, cmd_list, cmd_show
 from nexpip.utils.banner import print_banner
 
@@ -19,6 +20,7 @@ COMMANDS = {
     "ls": cmd_list,
     "freeze": cmd_freeze,
     "versions": cmd_versions,
+    "requires": cmd_requires,
     "check": cmd_check,
     "show": cmd_show,
     "info": cmd_show,
@@ -41,6 +43,14 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("freeze", help="output installed packages as name==version")
     versions = sub.add_parser("versions", help="list versions available on the index")
     versions.add_argument("package", help="package name")
+    requires = sub.add_parser(
+        "requires", help="show dependencies of the best compatible release"
+    )
+    requires.add_argument("package", help="package name")
+    requires.add_argument("--version", help="exact version to inspect")
+    requires.add_argument(
+        "--pre", action="store_true", help="allow pre-release versions"
+    )
     sub.add_parser("check", help="verify installed packages have compatible dependencies")
     show = sub.add_parser("show", aliases=["info"], help="show details of an installed package")
     show.add_argument("package", help="package name")

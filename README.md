@@ -33,10 +33,26 @@ nexpip install "idna<3.20" --upgrade # allow replacing installed versions
 nexpip update requests               # newest compatible release
 nexpip upgrade --dry-run             # preview upgrading everything
 nexpip uninstall requests -y
+nexpip autoremove                    # remove dependencies nothing needs
 nexpip list | freeze | show NAME | check
 nexpip cache info | clear | purge
 nexpip doctor | config
+nexpip hash FILE [--check DIGEST]    # sha256 (default), sha384, sha512
+nexpip export [--top-level] -o requirements.txt
 ```
+
+### Reproducible installs
+
+```
+nexpip lock requests -o nexpip.lock  # pin exact wheels with SHA-256 hashes
+nexpip sync -f nexpip.lock           # install exactly what the lock lists
+```
+
+A lock file is resolved for the platform and Python version it was created
+on. `sync` refuses any file whose hash on the index differs from the lock.
+`autoremove` only removes packages that NexPip itself installed as
+dependencies; packages installed by other tools are never touched, and
+`export --top-level` cannot tell which of those you asked for.
 
 Diagnostics: `nexpip versions NAME`, `nexpip requires NAME`,
 `nexpip resolve REQ...`, `nexpip download REQ...`.

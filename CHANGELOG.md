@@ -13,6 +13,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - `uninstall` tells you when dependencies are no longer needed.
 - `hash FILE [--algorithm sha256|sha384|sha512] [--check DIGEST]`.
 - `export [-o FILE] [--top-level] [--force]` writes requirements.txt format.
+- `lock` writes exact wheels with SHA-256 hashes to `nexpip.lock`; `sync` installs
+  exactly that and refuses files whose hash changed on the index.
 
 ## [0.2.0] - 2026-12-13
 

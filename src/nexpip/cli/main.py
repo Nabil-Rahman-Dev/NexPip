@@ -15,9 +15,11 @@ from nexpip.cli.export_command import cmd_export
 from nexpip.cli.hash_command import cmd_hash
 from nexpip.cli.index_commands import cmd_versions
 from nexpip.cli.install_command import cmd_install, cmd_update, cmd_upgrade
+from nexpip.cli.lock_command import cmd_lock
 from nexpip.cli.pkg_commands import cmd_check, cmd_freeze, cmd_list, cmd_show
 from nexpip.cli.requires_command import cmd_requires
 from nexpip.cli.resolve_command import cmd_resolve
+from nexpip.cli.sync_command import cmd_sync
 from nexpip.cli.uninstall_command import cmd_uninstall
 from nexpip.core.hashing import ALGORITHMS
 from nexpip.utils.banner import print_banner
@@ -46,6 +48,8 @@ COMMANDS = {
     "autoremove": cmd_autoremove,
     "hash": cmd_hash,
     "export": cmd_export,
+    "lock": cmd_lock,
+    "sync": cmd_sync,
 }
 
 
@@ -152,6 +156,30 @@ def build_parser() -> argparse.ArgumentParser:
     )
     export.add_argument(
         "--force", action="store_true", help="overwrite an existing output file"
+    )
+    lock = sub.add_parser("lock", help="write exact, hash-pinned wheels to a lock file")
+    lock.add_argument("requirements", nargs="*", help="requirement specifiers")
+    lock.add_argument(
+        "-r", "--requirement", dest="requirement_files", action="append",
+        default=[], metavar="FILE", help="read requirements from FILE",
+    )
+    lock.add_argument(
+        "-o", "--output", default="nexpip.lock", metavar="FILE",
+        help="lock file to write (default: nexpip.lock)",
+    )
+    lock.add_argument("--force", action="store_true", help="overwrite an existing lock file")
+    _add_pre(lock)
+    sync = sub.add_parser("sync", help="install exactly what a lock file lists")
+    sync.add_argument(
+        "-f", "--file", default="nexpip.lock", metavar="FILE",
+        help="lock file to read (default: nexpip.lock)",
+    )
+    sync.add_argument(
+        "--dry-run", action="store_true", help="show what would change, change nothing"
+    )
+    sync.add_argument(
+        "--system", action="store_true",
+        help="allow changing packages outside a virtual environment",
     )
     cache = sub.add_parser("cache", help="inspect or clean the cache")
     actions = cache.add_subparsers(dest="cache_command", metavar="ACTION", required=True)

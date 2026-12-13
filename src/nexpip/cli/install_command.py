@@ -18,6 +18,7 @@ from nexpip.core.requirements_file import (
     parse_requirements_file,
 )
 from nexpip.environment.inventory import list_installed, normalize_name
+from nexpip.environment.orphans import DEPENDENCY, REQUESTED, read_reason
 from nexpip.environment.replace_check import dependents_conflicts
 from nexpip.environment.uninstall import (
     PROTECTED,
@@ -102,6 +103,24 @@ def _preload(names: frozenset[str]) -> None:
                 continue
 
 
+def _requested_flag(
+    candidate: Candidate,
+    explicit: frozenset[str],
+    old_reason: str | None,
+    replaced: bool,
+) -> bool | None:
+    """Decide how to record why a package is installed."""
+    if normalize_name(candidate.name) in explicit:
+        return True
+    if not replaced:
+        return False
+    if old_reason == REQUESTED:
+        return True
+    if old_reason == DEPENDENCY:
+        return False
+    return None
+
+
 def _make_source() -> tuple[IndexSource, float]:
     config = load_config()
     timeout = float(config["network"]["timeout"])
@@ -124,6 +143,7 @@ def _execute(
     *,
     replace_ok: bool,
     prefer_installed: bool,
+    explicit: frozenset[str] = frozenset(),
     source: IndexSource | None = None,
     timeout: float | None = None,
 ) -> int:
@@ -177,12 +197,15 @@ def _execute(
         if any(normalize_name(c.name) in SELF_DEPENDENCIES for c, _ in plan.replace):
             _preload(SELF_DEPENDENCIES)
         for candidate, old in plan.replace:
-            uninstall_distribution(find_distribution(candidate.name))
-            install_wheel(wheels[candidate.name])
+            dist = find_distribution(candidate.name)
+            flag = _requested_flag(candidate, explicit, read_reason(dist), True)
+            uninstall_distribution(dist)
+            install_wheel(wheels[candidate.name], requested=flag)
             installed_names.append(f"{candidate.name}-{candidate.version}")
             print(f"  replaced {candidate.name} {old} -> {candidate.version}")
         for candidate in plan.install:
-            install_wheel(wheels[candidate.name])
+            flag = _requested_flag(candidate, explicit, None, False)
+            install_wheel(wheels[candidate.name], requested=flag)
             installed_names.append(f"{candidate.name}-{candidate.version}")
             print(f"  installed {candidate}")
     except (ConfigError, RegistryError, ResolutionFailed, WheelError, UninstallError) as exc:
@@ -207,7 +230,13 @@ def cmd_install(args: argparse.Namespace) -> int:
         return _fail(str(exc))
     if not roots:
         return _fail("no requirements given (name a package or use -r FILE)")
-    return _execute(roots, args, replace_ok=args.upgrade, prefer_installed=not args.upgrade)
+    return _execute(
+        roots,
+        args,
+        replace_ok=args.upgrade,
+        prefer_installed=not args.upgrade,
+        explicit=frozenset(normalize_name(r.name) for r in roots),
+    )
 
 
 def cmd_update(args: argparse.Namespace) -> int:
@@ -222,7 +251,13 @@ def cmd_update(args: argparse.Namespace) -> int:
     missing = [r.name for r in roots if normalize_name(r.name) not in installed]
     if missing:
         return _fail(f"not installed: {', '.join(missing)} (use 'nexpip install')")
-    return _execute(roots, args, replace_ok=True, prefer_installed=False)
+    return _execute(
+        roots,
+        args,
+        replace_ok=True,
+        prefer_installed=False,
+        explicit=frozenset(normalize_name(r.name) for r in roots),
+    )
 
 
 def cmd_upgrade(args: argparse.Namespace) -> int:

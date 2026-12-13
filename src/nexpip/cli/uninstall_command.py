@@ -8,6 +8,7 @@ import sys
 from nexpip.cli.prompt import confirm
 from nexpip.environment.details import get_details
 from nexpip.environment.inventory import normalize_name
+from nexpip.environment.orphans import find_orphans
 from nexpip.environment.uninstall import (
     PROTECTED,
     UninstallError,
@@ -64,4 +65,9 @@ def cmd_uninstall(args: argparse.Namespace) -> int:
               f"({len(result.removed)} files)")
         for note in result.skipped:
             print(f"  skipped {note}")
+    orphans = find_orphans()
+    if orphans:
+        names = ", ".join(d.metadata.get("Name") or "?" for d in orphans)
+        print(f"\nNo longer needed: {names}")
+        print("Run 'nexpip autoremove' to remove them.")
     return status

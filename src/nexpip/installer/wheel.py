@@ -13,6 +13,8 @@ from installer.destinations import SchemeDictionaryDestination
 from installer.sources import WheelFile
 from installer.utils import get_launcher_kind
 
+from nexpip.installer.markers import metadata_files
+
 
 class WheelError(Exception):
     """Raised when a wheel is invalid, unsafe or cannot be installed."""
@@ -53,8 +55,13 @@ def install_wheel(
     wheel: Path,
     scheme: dict[str, str] | None = None,
     interpreter: str | None = None,
+    requested: bool | None = None,
 ) -> tuple[str, str]:
-    """Install ``wheel`` and return its (distribution, version)."""
+    """Install ``wheel`` and return its (distribution, version).
+
+    ``requested`` records why the package is installed (see
+    :func:`nexpip.installer.markers.metadata_files`).
+    """
     wheel = Path(wheel)
     validate_wheel(wheel)
     try:
@@ -68,7 +75,7 @@ def install_wheel(
             install(
                 source=source,
                 destination=destination,
-                additional_metadata={"INSTALLER": b"nexpip\n"},
+                additional_metadata=metadata_files(requested),
             )
     except Exception as exc:  # the installer library raises many error types
         raise WheelError(f"failed to install {wheel.name}: {exc}") from exc

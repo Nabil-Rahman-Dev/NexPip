@@ -39,12 +39,15 @@ def env(monkeypatch, tmp_path):
         "preloaded": [],
         "conflicts": [],
         "fail_on": None,
+        "flags": {},
+        "reasons": {},
     }
 
-    def fake_install(path):
+    def fake_install(path, requested=None):
         if state["fail_on"] and state["fail_on"] in str(path):
             raise WheelError("boom")
         state["wheels"].append(str(path))
+        state["flags"][str(path)] = requested
 
     monkeypatch.setenv("NEXPIP_CONFIG_DIR", str(tmp_path / "cfg"))
     monkeypatch.setattr(install_command.sys, "prefix", "/venv-test")
@@ -61,6 +64,9 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(install_command, "validate_wheel", lambda path: None)
     monkeypatch.setattr(install_command, "install_wheel", fake_install)
     monkeypatch.setattr(install_command, "find_distribution", lambda name: name)
+    monkeypatch.setattr(
+        install_command, "read_reason", lambda dist: state["reasons"].get(dist)
+    )
     monkeypatch.setattr(
         install_command,
         "uninstall_distribution",
@@ -263,3 +269,35 @@ def test_upgrade_refuses_outside_virtualenv(env, monkeypatch, capsys):
     monkeypatch.setattr(install_command.sys, "base_prefix", "/venv-test")
     assert main(["upgrade"]) == 1
     assert "virtual environment" in capsys.readouterr().err
+
+
+def test_fresh_install_records_why(env):
+    assert main(["install", "app"]) == 0
+    assert env["flags"]["app-2.0.whl"] is True
+    assert env["flags"]["lib-2.0.whl"] is False
+
+
+def test_named_dependency_counts_as_requested(env):
+    assert main(["install", "app", "lib"]) == 0
+    assert env["flags"]["lib-2.0.whl"] is True
+
+
+def test_upgrade_keeps_previous_reasons(env):
+    env["installed"] += [("app", "1.0"), ("lib", "1.0")]
+    env["reasons"] = {"app": "requested", "lib": "dependency"}
+    assert main(["upgrade"]) == 0
+    assert env["flags"]["app-2.0.whl"] is True
+    assert env["flags"]["lib-2.0.whl"] is False
+
+
+def test_upgrade_leaves_unknown_reason_unknown(env):
+    env["installed"].append(("lib", "1.0"))
+    assert main(["upgrade"]) == 0
+    assert env["flags"]["lib-2.0.whl"] is None
+
+
+def test_update_marks_package_as_requested(env):
+    env["installed"].append(("lib", "1.0"))
+    env["reasons"] = {"lib": "dependency"}
+    assert main(["update", "lib"]) == 0
+    assert env["flags"]["lib-2.0.whl"] is True

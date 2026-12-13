@@ -12,7 +12,7 @@ from nexpip.environment.uninstall import NotInstalledError
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     venv, site, dist = make_installed(tmp_path)
-    state = {"dists": {"demo_pkg": dist}, "required_by": ()}
+    state = {"dists": {"demo_pkg": dist}, "required_by": (), "orphans": []}
 
     def fake_find(name):
         try:
@@ -28,6 +28,7 @@ def env(tmp_path, monkeypatch):
         "get_details",
         lambda name: SimpleNamespace(name="demo_pkg", required_by=state["required_by"]),
     )
+    monkeypatch.setattr(uninstall_command, "find_orphans", lambda: state["orphans"])
     monkeypatch.setattr(uninstall_module, "default_root", lambda: venv)
     monkeypatch.setattr(uninstall_module, "default_stop_dirs", lambda: {site, venv / "bin"})
     state.update(venv=venv, site=site)
@@ -88,3 +89,16 @@ def test_protected_package(env, tmp_path, capsys):
     env["dists"]["nexpip"] = dist
     assert main(["uninstall", "nexpip", "-y"]) == 1
     assert "cannot uninstall itself" in capsys.readouterr().err
+
+
+def test_hints_about_unused_dependencies(env, capsys):
+    env["orphans"] = [SimpleNamespace(metadata={"Name": "lib"})]
+    assert main(["uninstall", "demo_pkg", "-y"]) == 0
+    out = capsys.readouterr().out
+    assert "No longer needed: lib" in out
+    assert "nexpip autoremove" in out
+
+
+def test_no_hint_when_nothing_is_unused(env, capsys):
+    assert main(["uninstall", "demo_pkg", "-y"]) == 0
+    assert "autoremove" not in capsys.readouterr().out

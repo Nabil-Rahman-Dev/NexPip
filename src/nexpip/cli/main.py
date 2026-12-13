@@ -7,15 +7,19 @@ import sys
 from collections.abc import Sequence
 
 from nexpip import __version__
+from nexpip.cli.autoremove_command import cmd_autoremove
 from nexpip.cli.cache_command import cmd_cache
 from nexpip.cli.commands import cmd_config, cmd_doctor
 from nexpip.cli.download_command import cmd_download
+from nexpip.cli.export_command import cmd_export
+from nexpip.cli.hash_command import cmd_hash
 from nexpip.cli.index_commands import cmd_versions
 from nexpip.cli.install_command import cmd_install, cmd_update, cmd_upgrade
 from nexpip.cli.pkg_commands import cmd_check, cmd_freeze, cmd_list, cmd_show
 from nexpip.cli.requires_command import cmd_requires
 from nexpip.cli.resolve_command import cmd_resolve
 from nexpip.cli.uninstall_command import cmd_uninstall
+from nexpip.core.hashing import ALGORITHMS
 from nexpip.utils.banner import print_banner
 
 COMMANDS = {
@@ -39,6 +43,9 @@ COMMANDS = {
     "update": cmd_update,
     "upgrade": cmd_upgrade,
     "cache": cmd_cache,
+    "autoremove": cmd_autoremove,
+    "hash": cmd_hash,
+    "export": cmd_export,
 }
 
 
@@ -116,6 +123,36 @@ def build_parser() -> argparse.ArgumentParser:
     upgrade = sub.add_parser("upgrade", help="upgrade all installed packages")
     _add_change_flags(upgrade)
 
+    autoremove = sub.add_parser(
+        "autoremove", help="remove dependencies that are no longer needed"
+    )
+    autoremove.add_argument(
+        "--dry-run", action="store_true", help="only list what would be removed"
+    )
+    autoremove.add_argument(
+        "-y", "--yes", action="store_true", help="do not ask for confirmation"
+    )
+    autoremove.add_argument(
+        "--system", action="store_true",
+        help="allow changing packages outside a virtual environment",
+    )
+    hash_p = sub.add_parser("hash", help="print or verify the digest of a file")
+    hash_p.add_argument("file", help="file to hash")
+    hash_p.add_argument(
+        "--algorithm", choices=ALGORITHMS, default="sha256", help="digest algorithm"
+    )
+    hash_p.add_argument("--check", metavar="DIGEST", help="expected digest to verify")
+    export = sub.add_parser(
+        "export", help="write installed packages in requirements.txt format"
+    )
+    export.add_argument("-o", "--output", metavar="FILE", help="write to FILE, not stdout")
+    export.add_argument(
+        "--top-level", action="store_true",
+        help="leave out packages installed only as dependencies",
+    )
+    export.add_argument(
+        "--force", action="store_true", help="overwrite an existing output file"
+    )
     cache = sub.add_parser("cache", help="inspect or clean the cache")
     actions = cache.add_subparsers(dest="cache_command", metavar="ACTION", required=True)
     actions.add_parser("info", help="show cache location and size")

@@ -4,6 +4,16 @@ All notable changes to NexPip are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `autoremove`: removes dependencies that NexPip installed and nothing needs any
+  more. NexPip now records why a package was installed (`REQUESTED` and
+  `NEXPIP_REASON` in `.dist-info`); packages without a marker are never removed.
+- `uninstall` tells you when dependencies are no longer needed.
+- `hash FILE [--algorithm sha256|sha384|sha512] [--check DIGEST]`.
+- `export [-o FILE] [--top-level] [--force]` writes requirements.txt format.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

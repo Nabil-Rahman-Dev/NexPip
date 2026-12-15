@@ -15,6 +15,7 @@ DEFAULTS: dict[str, Any] = {
     },
     "cache": {"enabled": True},
     "network": {"timeout": 15},
+    "security": {"osv_url": "https://api.osv.dev"},
 }
 
 

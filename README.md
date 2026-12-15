@@ -37,6 +37,7 @@ nexpip autoremove                    # remove dependencies nothing needs
 nexpip list | freeze | show NAME | check
 nexpip cache info | clear | purge
 nexpip doctor | config
+nexpip audit [--lock FILE] [--json]  # known vulnerabilities (OSV database)
 nexpip hash FILE [--check DIGEST]    # sha256 (default), sha384, sha512
 nexpip export [--top-level] -o requirements.txt
 ```
@@ -58,6 +59,12 @@ Diagnostics: `nexpip versions NAME`, `nexpip requires NAME`,
 `nexpip resolve REQ...`, `nexpip download REQ...`.
 
 ## What it does today
+
+- `nexpip audit` asks the public OSV database (api.osv.dev) about the packages
+  you have installed or locked. Package names and versions are sent to that
+  service; set `[security] osv_url` in the config to use another one. It reports
+  only KNOWN vulnerabilities: a clean result is not proof that a package is
+  safe. Exit codes: 0 clean, 1 findings, 2 the check itself failed.
 
 - Dependency resolution with backtracking (resolvelib), preferring versions
   you already have installed.

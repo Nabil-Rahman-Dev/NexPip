@@ -7,6 +7,7 @@ import sys
 from collections.abc import Sequence
 
 from nexpip import __version__
+from nexpip.cli.audit_command import cmd_audit
 from nexpip.cli.autoremove_command import cmd_autoremove
 from nexpip.cli.cache_command import cmd_cache
 from nexpip.cli.commands import cmd_config, cmd_doctor
@@ -50,6 +51,7 @@ COMMANDS = {
     "export": cmd_export,
     "lock": cmd_lock,
     "sync": cmd_sync,
+    "audit": cmd_audit,
 }
 
 
@@ -181,6 +183,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--system", action="store_true",
         help="allow changing packages outside a virtual environment",
     )
+    audit = sub.add_parser(
+        "audit", help="check packages against a database of known vulnerabilities"
+    )
+    audit.add_argument(
+        "--lock", metavar="FILE", help="check the packages of a lock file instead"
+    )
+    audit.add_argument("--json", action="store_true", help="print machine-readable JSON")
     cache = sub.add_parser("cache", help="inspect or clean the cache")
     actions = cache.add_subparsers(dest="cache_command", metavar="ACTION", required=True)
     actions.add_parser("info", help="show cache location and size")

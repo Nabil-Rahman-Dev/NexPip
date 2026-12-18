@@ -4,6 +4,16 @@ All notable changes to NexPip are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `build SOURCE [-o DIR] [--sdist] [-y]` builds a wheel (or sdist) from a source
+  archive or project folder in an isolated environment (PEP 517 via
+  `pyproject_hooks`). Build requirements are installed with NexPip's verified
+  downloads, archives are extracted safely, and build code receives only a
+  minimal environment (no tokens or other secrets). Build code can still do
+  anything the current user can do; this is not a sandbox.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

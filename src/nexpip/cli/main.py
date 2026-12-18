@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from nexpip import __version__
 from nexpip.cli.audit_command import cmd_audit
 from nexpip.cli.autoremove_command import cmd_autoremove
+from nexpip.cli.build_command import cmd_build
 from nexpip.cli.cache_command import cmd_cache
 from nexpip.cli.commands import cmd_config, cmd_doctor
 from nexpip.cli.download_command import cmd_download
@@ -52,6 +53,7 @@ COMMANDS = {
     "lock": cmd_lock,
     "sync": cmd_sync,
     "audit": cmd_audit,
+    "build": cmd_build,
 }
 
 
@@ -190,6 +192,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--lock", metavar="FILE", help="check the packages of a lock file instead"
     )
     audit.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    build = sub.add_parser(
+        "build", help="build a wheel (or sdist) from a source archive or project folder"
+    )
+    build.add_argument("source", help="a .tar.gz/.zip source archive or a project directory")
+    build.add_argument(
+        "-o", "--output", default="dist", metavar="DIR", help="output directory (default: dist)"
+    )
+    build.add_argument(
+        "--sdist", action="store_true", help="build a source distribution (directories only)"
+    )
+    build.add_argument("-y", "--yes", action="store_true", help="do not ask for confirmation")
     cache = sub.add_parser("cache", help="inspect or clean the cache")
     actions = cache.add_subparsers(dest="cache_command", metavar="ACTION", required=True)
     actions.add_parser("info", help="show cache location and size")

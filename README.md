@@ -38,6 +38,7 @@ nexpip list | freeze | show NAME | check
 nexpip cache info | clear | purge
 nexpip doctor | config
 nexpip audit [--lock FILE] [--json]  # known vulnerabilities (OSV database)
+nexpip build . -o dist               # wheel from a project folder or source archive
 nexpip hash FILE [--check DIGEST]    # sha256 (default), sha384, sha512
 nexpip export [--top-level] -o requirements.txt
 ```
@@ -80,7 +81,8 @@ Diagnostics: `nexpip versions NAME`, `nexpip requires NAME`,
 
 ## Not implemented yet
 
-- Source distributions (sdist) and building from source; only wheels install.
+- Installing source distributions (sdist): `nexpip build` can build a wheel from a
+  source archive, but `install` does not do that automatically yet.
 - Extras (`package[extra]`) are ignored.
 - The NexPip registry, publishing, signatures, audit and scanning commands.
 - Rolling back a failed multi-package change (the error says what changed).
